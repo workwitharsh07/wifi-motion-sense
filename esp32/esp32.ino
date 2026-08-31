@@ -4,7 +4,7 @@
 
 const char* ssid="your-wifi-name";
 const char* password="wifi-password";
-const char* serverURL="http://192.168.137.1:5000/api/esp32"; 
+const char* serverURL="http://YOUR_SERVER_IP:5000/api/esp32";
  
 const char* SENSOR_ID="ESP32_A"; 
  
