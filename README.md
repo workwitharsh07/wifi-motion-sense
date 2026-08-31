@@ -1,315 +1,345 @@
 # 📡 WiFi Motion Sense
 
-Detect motion and human presence without using a camera by analyzing changes in Wi-Fi RF signal strength. **WiFi Motion Sense** uses ESP32 and ESP8266 sensing nodes together with a Python Flask server and a real-time web dashboard to monitor and analyze Wi-Fi signal changes.
+### Camera-Free Wi-Fi RF Motion & Presence Sensing
+
+**WiFi Motion Sense** is an experimental RF sensing project that uses changes in Wi-Fi signal strength to detect **motion and presence** without using a camera.
+
+The project combines **ESP32 + ESP8266**, a **Python Flask server**, and a **real-time web dashboard** to visualize the sensing data.
 
 ---
 
 ## ✨ Features
 
-- 📡 Camera-free Wi-Fi RF motion sensing
-- 🧠 Wi-Fi RSSI signal analysis
-- 📊 Real-time RSSI monitoring
-- 📈 Filtered RSSI visualization
-- 🎯 Automatic signal baseline calibration
-- 📉 Signal deviation analysis
-- 📊 Variance monitoring
-- 📐 Standard deviation calculation
-- ⚡ Motion score calculation
+- 📡 Wi-Fi RF motion sensing
+- 🚫 No camera required
+- 🧠 Real-time RSSI signal processing
 - 👤 Presence detection
-- 🔄 Adaptive baseline
-- 📝 Motion event counting
-- 📶 ESP32 sensor support
-- 📶 ESP8266 sensor support
-- 🌐 Python Flask server
-- 📊 Real-time web dashboard
-- 🔌 Sensor connection monitoring
-- 📍 Sensor IP monitoring
-- 🔄 Automatic dashboard updates
-- 💻 Local-network operation
-- 📱 Mobile-friendly dashboard
-- 📚 Beginner-friendly project structure
+- 📊 Motion score monitoring
+- 📈 Live sensor data
+- 🧭 Movement direction estimation
+- 📍 Position estimation
+- 📶 ESP32 + ESP8266 support
+- 🌐 Flask web server
+- 💻 Real-time web dashboard
+- 🔌 Local network operation
+- ⚡ No cloud service required
+- 🛠️ Easy to customize
 
 ---
 
-## 🧠 How It Works
+# 🧠 How It Works
 
-WiFi Motion Sense detects movement by observing changes in the surrounding Wi-Fi signal.
+The sensing boards monitor Wi-Fi signal changes and send the data to the local Python server.
 
-    Wi-Fi Router / Access Point
-                │
-                │
-        Wireless RF Environment
-                │
-        ┌───────┴───────┐
-        │               │
-      ESP32          ESP8266
-    Sensor Node      Sensor Node
-        │               │
-        └───────┬───────┘
-                │
-           RSSI Samples
-                │
-                ▼
-        Signal Filtering
-                │
-                ▼
-        Baseline Analysis
-                │
-                ▼
-        Variance / Deviation
-                │
-                ▼
-          Motion Score
-                │
-                ▼
-        Presence Detection
-                │
-                ▼
-           Flask Server
-                │
-                ▼
-          Web Dashboard
+```text
+       Wi-Fi Environment
+              │
+      ┌───────┴───────┐
+      ▼               ▼
+   ESP32           ESP8266
+  Sensor A         Sensor B
+      │               │
+      └───────┬───────┘
+              │
+              ▼
+        Flask Server
+              │
+              ▼
+       Motion Analysis
+              │
+              ▼
+       Web Dashboard
+```
 
-The system does not require a camera. Instead, it observes changes in Wi-Fi signal behavior caused by movement in the environment.
+The system analyzes changes in Wi-Fi signal behavior to estimate movement and presence.
 
 ---
 
-## 🛠️ Hardware Required
+# 📦 Project Structure
+
+```text
+WiFi-Motion-Sense/
+│
+├── ESP32/
+│   └── ESP32.ino
+│
+├── ESP8266/
+│   └── ESP8266.ino
+│
+├── Server/
+│   ├── app.py
+│   ├── requirements.txt
+│   └── templates/
+│       └── index.html
+│
+├── README.md
+└── LICENSE
+```
+
+---
+
+# 🛠️ What You Need
 
 | Component | Quantity |
-|-----------|:--------:|
+|---|:---:|
 | ESP32 Development Board | 1 |
 | ESP8266 Development Board | 1 |
 | Wi-Fi Router / Access Point | 1 |
-| Computer for Flask Server | 1 |
-| USB Cable | As Required |
+| Computer | 1 |
+| USB Cables | As Required |
 
-> You can test the project with a single sensor node first. Additional nodes can be used for multi-sensor experiments.
+> For the complete setup, use both the ESP32 and ESP8266 sensing nodes.
 
 ---
 
-## 💻 Software Required
+# 💻 Software Required
+
+Install the following:
 
 - Arduino IDE
 - ESP32 Board Package
 - ESP8266 Board Package
 - Python 3
-- Flask
-- Flask-CORS
-- Modern web browser
+- A modern web browser
+
+The Python dependencies are included in:
+
+```text
+Server/requirements.txt
+```
 
 ---
 
-## 📂 Project Structure
+# 🚀 QUICK START
 
-    wifi-motion-sense/
-    │
-    ├── Server/
-    │   ├── templates/
-    │   │   └── index.html
-    │   │
-    │   ├── app.py
-    │   └── requirements.txt
-    │
-    ├── esp32/
-    │   └── esp32.ino
-    │
-    ├── esp8266/
-    │   └── esp8266.ino
-    │
-    ├── LICENSE
-    └── README.md
+Follow these steps in order.
+
+```text
+1. Download the project
+2. Configure the ESP32
+3. Configure the ESP8266
+4. Install Python requirements
+5. Start the Flask server
+6. Upload the firmware
+7. Open the dashboard
+8. Test motion detection
+```
 
 ---
 
-# 🚀 Getting Started
+# 1️⃣ Download the Project
 
-## 1️⃣ Download the Repository
+Download the repository as a ZIP file.
 
-Download the repository from GitHub.
+Extract the ZIP.
 
-After downloading, make sure the project contains:
+Open the project folder:
 
-    wifi-motion-sense/
-    ├── Server/
-    ├── esp32/
-    ├── esp8266/
-    ├── LICENSE
-    └── README.md
+```text
+WiFi-Motion-Sense/
+```
 
 ---
 
-# 📡 ESP32 Setup
-
-## 2️⃣ Open the ESP32 Code
+# 2️⃣ Configure ESP32
 
 Open:
 
-    esp32/esp32.ino
+```text
+ESP32/ESP32.ino
+```
 
-The ESP32 firmware collects Wi-Fi signal information and sends sensor data to the Flask server.
+Find:
 
----
+```cpp
+const char* ssid="your-wifi-name";
+const char* password="wifi-password";
+```
 
-## 3️⃣ Configure Wi-Fi
-
-Open the ESP32 firmware and locate the Wi-Fi configuration.
-
-Example:
-
-    const char* ssid = "YOUR_WIFI_NAME";
-    const char* password = "YOUR_WIFI_PASSWORD";
-
-Replace `YOUR_WIFI_NAME` with your Wi-Fi network name.
-
-Replace `YOUR_WIFI_PASSWORD` with your Wi-Fi password.
-
----
-
-## 4️⃣ Configure the Flask Server Address
-
-The ESP32 needs the IP address of the computer running the Flask server.
-
-Configure the server address in the ESP32 firmware.
+Replace these with your Wi-Fi details.
 
 Example:
 
-    const char* serverURL = "http://YOUR_SERVER_IP:5000";
-
-Replace `YOUR_SERVER_IP` with the local IP address of the computer running the Flask server.
-
-Make sure the ESP32 and computer are connected to the same local network.
+```cpp
+const char* ssid="MyWiFi";
+const char* password="MyPassword";
+```
 
 ---
 
-## 5️⃣ Upload ESP32 Firmware
+## 🌐 Configure Server IP
+
+Find:
+
+```cpp
+const char* serverURL="http://192.168.137.1:5000/api/esp32";
+```
+
+Replace the IP address with the IP address of the computer running the Flask server.
+
+Example:
+
+```cpp
+const char* serverURL="http://192.168.1.100:5000/api/esp32";
+```
+
+### ⚠️ Important
+
+The ESP32 and the computer running the server must be able to communicate over the network.
+
+---
+
+## 🆔 Sensor ID
+
+The ESP32 uses a sensor ID.
+
+Example:
+
+```cpp
+const char* SENSOR_ID="ESP32_A";
+```
+
+You can keep this value or change it.
+
+For multiple sensors, use unique IDs.
+
+Example:
+
+```text
+ESP32_A
+ESP8266_B
+```
+
+---
+
+# 3️⃣ Configure ESP8266
+
+Open:
+
+```text
+ESP8266/ESP8266.ino
+```
+
+Configure the Wi-Fi and server settings required by the firmware.
+
+The ESP8266 sends its sensor information to the Flask server.
+
+The server endpoint for the ESP8266 is:
+
+```text
+/api/esp8266
+```
+
+---
+
+# 4️⃣ Install Python Requirements
+
+Open the `Server` folder.
+
+Open a terminal inside the folder.
+
+Run:
+
+```bash
+pip install -r requirements.txt
+```
+
+If your computer uses `python3`, you can use:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+---
+
+# 5️⃣ Start the Flask Server
+
+Inside the `Server` folder, run:
+
+```bash
+python app.py
+```
+
+The server uses:
+
+```text
+Port: 5000
+```
+
+Keep the server running while using the project.
+
+---
+
+# 6️⃣ Upload ESP32 Firmware
 
 Open Arduino IDE.
 
-Select:
+Open:
 
-- ESP32 board
-- Correct COM port
+```text
+ESP32/ESP32.ino
+```
+
+Select your ESP32 board:
+
+```text
+Tools → Board
+```
+
+Select the correct COM port:
+
+```text
+Tools → Port
+```
+
+Then:
+
+1. Compile the code.
+2. Upload the code.
+3. Open Serial Monitor.
+4. Set the baud rate to **115200**.
+5. Check the Wi-Fi connection.
+6. Check the server connection.
+
+---
+
+# 7️⃣ Upload ESP8266 Firmware
 
 Open:
 
-    esp32/esp32.ino
+```text
+ESP8266/ESP8266.ino
+```
 
-Compile the code and upload it to the ESP32.
+Select the correct ESP8266 board.
 
-Open the Serial Monitor and use the baud rate configured in the firmware.
+Select the correct COM port.
 
----
+Then:
 
-# 📶 ESP8266 Setup
-
-## 6️⃣ Open the ESP8266 Code
-
-Open:
-
-    esp8266/esp8266.ino
-
-The ESP8266 firmware works as an additional Wi-Fi sensing node.
+1. Compile the code.
+2. Upload the code.
+3. Open Serial Monitor.
+4. Check the Wi-Fi connection.
+5. Check the server connection.
 
 ---
 
-## 7️⃣ Configure Wi-Fi
+# 8️⃣ Open the Dashboard
 
-Enter your Wi-Fi credentials.
-
-Example:
-
-    const char* ssid = "YOUR_WIFI_NAME";
-    const char* password = "YOUR_WIFI_PASSWORD";
-
-Use the same local network that the Flask server can access.
-
----
-
-## 8️⃣ Configure the Server Address
-
-Set the Flask server address in the ESP8266 firmware.
-
-Example:
-
-    const char* serverURL = "http://YOUR_SERVER_IP:5000";
-
-Replace `YOUR_SERVER_IP` with the IP address of the computer running the Flask server.
-
----
-
-## 9️⃣ Upload ESP8266 Firmware
-
-Open Arduino IDE.
-
-Select:
-
-- ESP8266 board
-- Correct COM port
-
-Open:
-
-    esp8266/esp8266.ino
-
-Compile and upload the firmware.
-
----
-
-# 🐍 Flask Server Setup
-
-## 🔟 Open the Server Folder
-
-Open:
-
-    Server/
-
-The folder contains:
-
-    Server/
-    ├── templates/
-    │   └── index.html
-    ├── app.py
-    └── requirements.txt
-
----
-
-## 1️⃣1️⃣ Install Python Requirements
-
-The required Python packages are listed in:
-
-    Server/requirements.txt
-
-Install the dependencies listed in that file.
-
-The server uses Flask for the web application and Flask-CORS for communication with the sensor nodes.
-
----
-
-## 1️⃣2️⃣ Start the Flask Server
-
-Open:
-
-    Server/app.py
-
-Run the Flask application.
-
-Keep the server running while using the dashboard.
-
-The Flask server receives sensor data and provides it to the web dashboard.
-
----
-
-# 🌐 Web Dashboard
-
-## 1️⃣3️⃣ Open the Dashboard
-
-Open a web browser on a device connected to the same network.
+Once the Flask server is running, open a web browser.
 
 Enter:
 
-    http://YOUR_SERVER_IP:5000
+```text
+http://YOUR_SERVER_IP:5000
+```
 
-Replace `YOUR_SERVER_IP` with the IP address of the computer running Flask.
+Example:
+
+```text
+http://192.168.1.100:5000
+```
 
 The WiFi Motion Sense dashboard should now open.
 
@@ -317,451 +347,393 @@ The WiFi Motion Sense dashboard should now open.
 
 # 📊 Dashboard
 
-The dashboard provides real-time information from the sensing nodes.
+The dashboard provides real-time information from the sensing system.
 
-It can display:
+You can view information such as:
 
-- 📡 Sensor name
-- 🟢 Sensor connection status
+- 📡 Sensor status
 - 📶 RSSI
-- 📉 Filtered RSSI
-- 🎯 Baseline
-- 📊 Variance
-- 📐 Standard deviation
-- 📈 Signal deviation
-- 🏃 Motion score
-- 👤 Presence state
-- 🔄 Calibration status
-- 📝 Motion events
-- 🌐 Sensor IP address
-
-The dashboard automatically requests updated sensor information while the system is running.
+- 📈 Signal changes
+- 🧠 Motion
+- 👤 Presence
+- 📊 Motion confidence
+- 🧭 Direction
+- 📍 Position
+- 🔢 Motion events
+- 🔌 Sensor connection status
 
 ---
 
-# 🧠 Signal Processing
+# 🧠 Motion Detection
 
-The sensing system processes Wi-Fi signal information through multiple stages.
+The ESP32 processes Wi-Fi signal changes using multiple signal-processing stages.
 
-    Raw RSSI
-       │
-       ▼
-    RSSI Sampling
-       │
-       ▼
-    Signal Filtering
-       │
-       ▼
-    Filtered RSSI
-       │
-       ▼
-    Baseline Comparison
-       │
-       ├──► Variance
-       │
-       ├──► Standard Deviation
-       │
-       ├──► Signal Deviation
-       │
-       └──► Signal Change
-                │
-                ▼
-          Motion Analysis
-                │
-                ▼
-           Motion Score
-                │
-                ▼
-        Presence Detection
+```text
+Raw RSSI
+   │
+   ▼
+Signal Filtering
+   │
+   ▼
+Baseline
+   │
+   ▼
+Signal Deviation
+   │
+   ▼
+Signal Variance
+   │
+   ▼
+Motion Score
+   │
+   ▼
+Presence Detection
+```
 
-The exact calculations are implemented by the firmware.
+The final motion value is used to estimate whether meaningful movement is occurring.
 
 ---
 
-# 🎯 Baseline Calibration
+# 🎯 Calibration
 
-The system first establishes what the normal Wi-Fi environment looks like.
+When the ESP32 starts, it establishes a baseline for the current Wi-Fi environment.
 
-During calibration, the sensor collects signal samples and calculates a reference baseline.
+For the best results:
 
-    Wi-Fi Signal Samples
-            │
-            ▼
-      Signal Statistics
-            │
-            ▼
-          Baseline
-            │
-            ▼
-    Future Signal Comparison
+- Keep the environment relatively still.
+- Avoid unnecessary movement during startup.
+- Allow the calibration process to complete.
 
-Future RSSI measurements can then be compared against the baseline to determine whether the environment has changed.
+After calibration, the system begins normal motion analysis.
 
 ---
 
-# 📈 RSSI Monitoring
+# 📡 RSSI
 
 RSSI means:
 
-    Received Signal Strength Indicator
-
-The sensor continuously observes Wi-Fi signal strength.
+**Received Signal Strength Indicator**
 
 Example:
 
-    RSSI
-    -50 dBm
-    -51 dBm
-    -50 dBm
-    -53 dBm
-    -58 dBm
-    -55 dBm
+```text
+-50 dBm
+-52 dBm
+-55 dBm
+-58 dBm
+```
 
-Changes in RSSI can indicate disturbances in the RF environment.
+When the surrounding environment changes, the Wi-Fi signal can also change.
 
----
-
-# 📊 Variance Analysis
-
-The system evaluates how much the RSSI signal fluctuates.
-
-A relatively stable environment may produce:
-
-    -50
-    -51
-    -50
-    -51
-    -50
-
-A disturbed environment may produce:
-
-    -50
-    -52
-    -57
-    -54
-    -60
-
-Variance and standard deviation provide statistical measurements of signal fluctuation.
+WiFi Motion Sense analyzes these changes for experimental motion sensing.
 
 ---
 
-# ⚡ Motion Score
+# 🧭 Direction & Position
 
-The processed signal information is used to calculate a motion score.
+When multiple sensing nodes are used, the system can estimate:
 
-Conceptually:
+```text
+Direction
+Position
+Movement
+Activity
+```
 
-    Low Signal Disturbance
-            │
-            ▼
-      Low Motion Score
-            │
-            ▼
-    Stable Environment
+These values are intended for **experimental visualization**.
 
-and:
+Accuracy depends heavily on:
 
-    High Signal Disturbance
-            │
-            ▼
-     High Motion Score
-            │
-            ▼
-      Possible Movement
-
-The exact motion calculation is implemented in the firmware.
+- Sensor placement
+- Distance
+- Wi-Fi environment
+- RF interference
+- Room layout
+- Movement
+- Signal stability
 
 ---
 
-# 👤 Presence Detection
+# 🌐 Server Communication
 
-The system can use signal changes and motion analysis to determine whether the environment appears occupied or disturbed.
+The sensing nodes communicate with the Flask server using HTTP and JSON.
 
-The dashboard can show the current presence state.
+```text
+ESP32
+  │
+  │ POST /api/esp32
+  ▼
+Flask Server
+  ▲
+  │ POST /api/esp8266
+  │
+ESP8266
+```
 
-Example:
-
-    PRESENCE
-    ACTIVE
-
-or:
-
-    PRESENCE
-    INACTIVE
-
-The exact result depends on the signal-processing conditions used by the firmware.
-
----
-
-# 🔄 Adaptive Baseline
-
-The RF environment can naturally change over time.
-
-The system can adapt its baseline during suitable stable periods.
-
-    Initial Environment
-            │
-            ▼
-      Initial Baseline
-            │
-            ▼
-      Signal Monitoring
-            │
-            ▼
-        Stable Period
-            │
-            ▼
-      Baseline Adaptation
-
-This allows the sensing system to adapt to gradual environmental changes.
+The dashboard receives processed information from the server.
 
 ---
 
-# 📝 Motion Events
+# 📡 ESP32 Endpoint
 
-The sensing firmware maintains a motion-event count.
+The ESP32 sends data to:
 
-A motion event represents a detected signal disturbance that satisfies the configured motion-detection conditions.
+```text
+POST /api/esp32
+```
 
-The dashboard can display the number of detected motion events during the current session.
+Example server URL:
 
----
-
-# 🔌 Sensor Connection
-
-The dashboard monitors communication with the sensing nodes.
-
-A connected sensor can appear as:
-
-    🟢 ONLINE
-
-If communication stops, the dashboard can indicate that the sensor is no longer responding.
-
-This makes it easier to identify:
-
-- Wi-Fi connection problems
-- Sensor power problems
-- Server communication problems
-- Network configuration problems
+```text
+http://YOUR_SERVER_IP:5000/api/esp32
+```
 
 ---
 
-# 🌐 API Communication
+# 📡 ESP8266 Endpoint
 
-The sensor nodes communicate with the Flask server through the local network.
+The ESP8266 sends data to:
 
-General communication flow:
-
-    ESP32 / ESP8266
-            │
-            │ HTTP
-            ▼
-        Flask API
-            │
-            ▼
-       Sensor Data
-            │
-            ▼
-       Web Dashboard
-
-Sensor measurements are transferred as structured data.
-
-Example:
-
-    {
-      "name": "ESP32",
-      "rssi": -55,
-      "filtered_rssi": -54.7,
-      "baseline": -54.5,
-      "variance": 1.2,
-      "deviation": 2.3,
-      "motion": 0.18,
-      "presence": true,
-      "calibrated": true,
-      "motion_events": 4,
-      "ip": "192.168.1.100"
-    }
-
-The exact fields depend on the current firmware and Flask server implementation.
+```text
+POST /api/esp8266
+```
 
 ---
 
-# 💻 How to Modify the Code
+# 📊 Dashboard Data
 
-## ESP32 Firmware
+The system can work with information such as:
 
-Modify:
+```text
+RSSI
+Filtered RSSI
+Baseline
+Deviation
+Variance
+Motion
+Presence
+Motion Events
+Sensor Status
+Position
+Direction
+```
 
-    esp32/esp32.ino
-
-This file contains the ESP32 sensing firmware.
-
-Possible areas to customize:
-
-- Wi-Fi configuration
-- Server address
-- RSSI sampling
-- Signal filtering
-- Calibration
-- Baseline processing
-- Motion detection
-- Presence detection
-- Motion-event counting
-- Update timing
-
----
-
-## ESP8266 Firmware
-
-Modify:
-
-    esp8266/esp8266.ino
-
-This file contains the ESP8266 sensing firmware.
-
-Possible areas to customize:
-
-- Wi-Fi configuration
-- Server address
-- RSSI sensing
-- Signal processing
-- Data transmission
-- Update timing
-
----
-
-## Flask Backend
-
-Modify:
-
-    Server/app.py
-
-This file contains the Python Flask backend.
-
-Possible areas to customize:
-
-- API endpoints
-- Sensor communication
-- Sensor data handling
-- Server-side processing
-- Multiple sensor handling
-- Dashboard data delivery
-
----
-
-## Web Dashboard
-
-Modify:
-
-    Server/templates/index.html
-
-This file contains the complete web dashboard.
-
-Possible areas to customize:
-
-- Dashboard layout
-- Sensor cards
-- Graphs
-- Status indicators
-- RSSI display
-- Motion display
-- Presence display
-- JavaScript
-- Real-time updates
-- Dashboard styling
+The exact values depend on the current environment and sensor conditions.
 
 ---
 
 # ⚙️ Customization
 
-You can customize:
+You can customize the project from the included source files.
 
-- 📶 Wi-Fi settings
-- 🌐 Flask server address
-- 📊 RSSI sampling interval
-- 🎯 Calibration duration
-- 📉 Signal filtering
-- 🎯 Baseline behavior
-- ⚡ Motion sensitivity
-- 👤 Presence threshold
-- 📝 Motion event logic
-- 📊 Dashboard layout
-- 📈 Graph behavior
-- 🔌 Sensor timeout
-- 📡 Number of sensor nodes
+### ESP32
+
+```text
+ESP32/ESP32.ino
+```
+
+You can configure:
+
+- Wi-Fi
+- Server IP
+- Sensor ID
+- Sampling
+- Filtering
+- Calibration
+- Motion sensitivity
+
+### ESP8266
+
+```text
+ESP8266/ESP8266.ino
+```
+
+You can configure the settings provided by the firmware.
+
+### Server
+
+```text
+Server/app.py
+```
+
+Used for:
+
+- Sensor data
+- Server logic
+- Motion processing
+- Sensor status
+- API handling
+
+### Dashboard
+
+```text
+Server/templates/index.html
+```
+
+Used for:
+
+- Dashboard layout
+- Visual design
+- Sensor information
+- Motion display
+- Charts
+- JavaScript
 
 ---
 
-# 🧪 Testing Procedure
+# 🧪 First Test
 
-For the first test:
+After completing the setup:
 
 1. Start the Flask server.
 2. Power the ESP32.
-3. Power the ESP8266 if using it.
-4. Connect the sensor nodes to the same network as the server.
-5. Wait for calibration to complete.
-6. Open the web dashboard.
-7. Confirm that sensor information is updating.
-8. Keep the sensing environment still for a few seconds.
-9. Move near the sensing area.
-10. Observe the RSSI changes.
-11. Observe the filtered RSSI.
-12. Observe the motion score.
-13. Observe the presence state.
-14. Check the motion-event counter.
+3. Power the ESP8266.
+4. Wait for both sensors to connect.
+5. Open the dashboard.
+6. Keep the environment still.
+7. Move within the sensing area.
+8. Watch the RSSI change.
+9. Watch the motion value.
+10. Check the presence and activity status.
+
+---
+
+# 💡 Tips for Better Results
+
+For more stable results:
+
+- Keep the router in a fixed position.
+- Keep sensors in fixed positions.
+- Allow calibration to complete.
+- Avoid unnecessary RF interference.
+- Test in the same environment.
+- Experiment with different sensor positions.
+- Use controlled movement during testing.
+
+---
+
+# ❓ Troubleshooting
+
+### Dashboard does not open
+
+Check:
+
+```text
+✓ Flask server is running
+✓ Correct server IP
+✓ Port 5000
+✓ Computer firewall
+```
+
+---
+
+### ESP32 does not connect
+
+Check:
+
+```text
+✓ Wi-Fi name
+✓ Wi-Fi password
+✓ ESP32 power
+✓ Correct board
+✓ Correct COM port
+```
+
+---
+
+### ESP8266 does not connect
+
+Check:
+
+```text
+✓ Wi-Fi settings
+✓ Server IP
+✓ ESP8266 power
+✓ Correct board
+✓ Correct COM port
+```
+
+---
+
+### Sensor shows offline
+
+Check:
+
+```text
+✓ Sensor is powered
+✓ Sensor is connected to Wi-Fi
+✓ Flask server is running
+✓ Server IP is correct
+✓ Network connection is available
+```
+
+---
+
+### Motion detection is unstable
+
+Try:
+
+```text
+✓ Recalibrate the environment
+✓ Keep sensors stationary
+✓ Reduce RF interference
+✓ Change sensor positions
+✓ Test controlled movement
+```
+
+---
+
+### Server does not start
+
+Check:
+
+```text
+✓ Python is installed
+✓ requirements.txt was installed
+✓ app.py is being run from the Server folder
+```
 
 ---
 
 # ⚠️ Important Notes
 
-Wi-Fi RF sensing is strongly affected by the surrounding environment.
+Wi-Fi RF sensing is highly dependent on the environment.
 
-Results can be influenced by:
+Results can change because of:
 
-- Router position
-- Sensor position
-- Distance between router and sensor
 - Walls
 - Furniture
 - People
-- Wi-Fi interference
-- Bluetooth devices
+- Router position
+- Sensor position
+- Distance
+- Wi-Fi traffic
+- RF interference
 - Other wireless devices
-- Network traffic
-- Changes in the environment
 
-For better results:
+Therefore, motion, presence, direction, and position should be considered **experimental estimates**.
 
-- Keep the router position stable.
-- Keep the sensor position stable.
-- Allow calibration to finish.
-- Avoid unnecessary RF interference.
-- Test different sensor positions.
-- Use a consistent environment when comparing results.
+This project is intended for:
 
-This project is intended for experimentation, learning, development, and research into Wi-Fi-based RF sensing.
+- Education
+- Electronics
+- Robotics
+- IoT
+- RF experimentation
+- Development
+- Research
 
-It should not be treated as a dedicated radar or safety-critical sensing system.
+It is **not a safety-critical or precision radar system**.
 
 ---
 
-# 🐛 Troubleshooting
+# 🔐 Privacy & Responsible Use
 
-| Problem | Solution |
-|---------|----------|
-| Dashboard does not open | Make sure the Flask server is running and use the correct server IP |
-| Sensor is offline | Check sensor power and Wi-Fi connection |
-| No sensor data | Check the server IP configured in the firmware |
-| RSSI is not changing | Check sensor/router placement and surrounding RF activity |
-| Motion detection is unstable | Allow calibration to complete and reduce environmental interference |
-| Presence detection is incorrect | Check the motion and presence parameters in the firmware |
-| Server cannot receive data | Make sure the sensor and server are on the same network |
-| Dashboard is not updating | Check the Flask server and browser connection |
-| ESP32 upload fails | Verify the ESP32 board and COM port |
-| ESP8266 upload fails | Verify the ESP8266 board package and COM port |
-| Calibration does not complete | Check Wi-Fi connectivity and signal availability |
-| Sensor connects but data is incorrect | Verify the firmware configuration and server endpoint |
+Use this project responsibly.
+
+Do not use the system to monitor people or private spaces without appropriate authorization.
+
+Always follow applicable laws and privacy requirements.
 
 ---
 
@@ -773,39 +745,45 @@ It should not be treated as a dedicated radar or safety-critical sensing system.
 - C++
 - Python
 - Flask
-- Flask-CORS
 - HTML
 - CSS
 - JavaScript
 - Wi-Fi
 - RSSI
-- RF Signal Analysis
-- Real-Time Data Visualization
+- HTTP
+- JSON
+- RF Signal Processing
 
 ---
 
-# 🔮 Future Improvements
+# 📦 Complete Package
 
-Possible future improvements include:
+The ZIP package contains the complete project:
 
-- 📡 Multi-sensor fusion
-- 🧠 Machine-learning-based motion classification
-- 🏠 Multi-room sensing
-- 📍 Improved presence localization
-- 🧭 Direction estimation
-- 📊 Advanced RF visualization
-- 🤖 Automatic environment learning
-- 📈 Long-term signal analytics
-- 🔗 Additional sensor platforms
-- ⚡ Improved motion classification
+```text
+ESP32/
+ESP8266/
+Server/
+README.md
+LICENSE
+```
+
+You can download the ZIP, extract it, configure your Wi-Fi and server IP, and follow the setup steps above.
 
 ---
 
 # ⭐ Support
 
-If you found this project useful, consider giving the repository a **⭐ Star**.
+If you find **WiFi Motion Sense** useful, consider giving the repository a ⭐ Star.
 
-Your support helps **LifeTronix** create more open-source ESP32, ESP8266, IoT, robotics, and electronics projects.
+Your support helps **LifeTronix** continue creating open-source projects in:
+
+- 🤖 Robotics
+- 📡 RF & Wi-Fi
+- ⚡ ESP32
+- 📶 ESP8266
+- 🌐 IoT
+- 🔧 Electronics
 
 ---
 
@@ -818,5 +796,11 @@ See the `LICENSE` file for details.
 ---
 
 <p align="center">
+
+### 📡 WiFi Motion Sense
+
+**RF Motion • Presence • Direction**
+
 Made with ❤️ by <strong>LifeTronix</strong>
+
 </p>
