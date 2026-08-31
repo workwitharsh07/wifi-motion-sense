@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WiFiSense V5 | RF Motion Intelligence</title>
+
+<style>
+:root{
+--bg:#05070b;
+--bg2:#0a0e15;
+--panel:rgba(13,18,28,.78);
+--panel2:rgba(18,25,37,.82);
+--border:rgba(130,170,200,.16);
+--borderBright:rgba(110,255,180,.28);
+--text:#e8eef5;
+--muted:#7f8b99;
+--green:#65f3a0;
+--green2:#2dcf7c;
+--blue:#62b7ff;
+--purple:#a98cff;
+--red:#ff6f7f;
+--yellow:#ffd166;
+--shadow:0 20px 60px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
+body{overflow:hidden}
+#app{
+min-height:100vh;
+background:
+radial-gradient(circle at 50% 35%,rgba(31,124,82,.14),transparent 32%),
+radial-gradient(circle at 10% 80%,rgba(30,80,150,.08),transparent 30%),
+linear-gradient(135deg,#05070b 0%,#080d15 50%,#05070b 100%);
+}
+
+/* HEADER */
+header{
+height:78px;
+padding:0 34px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+border-bottom:1px solid var(--border);
+background:rgba(5,8,13,.72);
+backdrop-filter:blur(18px);
+position:relative;
+z-index:20;
+}
+.brand{display:flex;align-items:center;gap:16px}
+.brand-icon{
+width:42px;height:42px;border-radius:13px;
+display:flex;align-items:center;justify-content:center;
+font-size:24px;font-weight:bold;
+color:var(--green);
+border:1px solid rgba(101,243,160,.25);
+background:linear-gradient(145deg,rgba(101,243,160,.16),rgba(20,40,30,.4));
+box-shadow:0 0 28px rgba(101,243,160,.08);
+}
+.logo{font-size:23px;font-weight:750;letter-spacing:.3px}
+.logo span{color:var(--green)}
+.subtitle{
+font-size:9px;color:var(--muted);
+letter-spacing:3px;margin-top:4px;
+}
+.header-right{display:flex;align-items:center;gap:14px}
+.server-pill,.live-pill{
+border:1px solid var(--border);
+background:rgba(255,255,255,.025);
+padding:9px 14px;border-radius:30px;
+font-size:10px;letter-spacing:1.5px;color:#aab6c4;
+}
+.live-pill{color:var(--green);border-color:rgba(101,243,160,.25)}
+.dot{
+width:8px;height:8px;border-radius:50%;
+background:var(--green);display:inline-block;margin-right:7px;
+box-shadow:0 0 14px var(--green);
+animation:pulse 1.6s infinite;
+}
+@keyframes pulse{
+0%,100%{opacity:1;transform:scale(1)}
+50%{opacity:.45;transform:scale(.75)}
+}
+
+/* LAYOUT */
+.dashboard{
+height:calc(100vh - 78px);
+padding:20px;
+display:grid;
+grid-template-columns:285px 1fr 285px;
+gap:18px;
+}
+.panel{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:18px;
+box-shadow:var(--shadow);
+backdrop-filter:blur(18px);
+overflow:hidden;
+}
+.left,.right{display:flex;flex-direction:column;gap:14px;min-height:0}
+.panel-head{
+padding:17px 18px 14px;
+border-bottom:1px solid var(--border);
+}
+.panel-title{
+font-size:10px;letter-spacing:3px;color:#9aa6b4;
+}
+.panel-sub{
+font-size:9px;color:#596573;margin-top:6px;letter-spacing:1px;
+}
+
+/* SENSOR CARDS */
+.sensor-card{padding:17px 18px}
+.sensor-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.sensor-name{font-size:14px;font-weight:700}
+.sensor-type{font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:4px}
+.status-badge{
+font-size:8px;letter-spacing:1.3px;padding:6px 9px;
+border-radius:20px;border:1px solid var(--border);
+color:var(--muted);
+}
+.status-badge.online{color:var(--green);border-color:rgba(101,243,160,.3);background:rgba(101,243,160,.06)}
+.status-badge.offline{color:var(--red);border-color:rgba(255,111,127,.25)}
+.status-badge.calibrating{color:var(--yellow);border-color:rgba(255,209,102,.25)}
+
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{
+padding:10px;border-radius:11px;
+background:rgba(255,255,255,.025);
+border:1px solid rgba(255,255,255,.045);
+}
+.metric-label{font-size:8px;letter-spacing:1.4px;color:#6f7c8b}
+.metric-value{font-size:18px;font-weight:700;margin-top:6px}
+.metric-unit{font-size:9px;color:var(--muted);font-weight:400}
+
+.motion-wrap{margin-top:15px}
+.motion-row{display:flex;justify-content:space-between;font-size:9px;color:#83909e;margin-bottom:8px;letter-spacing:1px}
+.progress{
+height:7px;border-radius:20px;background:#111925;overflow:hidden;
+border:1px solid rgba(255,255,255,.035);
+}
+.progress-fill{
+height:100%;width:0%;
+background:linear-gradient(90deg,var(--blue),var(--green));
+box-shadow:0 0 15px rgba(101,243,160,.5);
+transition:width .35s ease;
+}
+.ip-row{margin-top:13px;font-family:Consolas,monospace;font-size:10px;color:#748294}
+
+/* CENTER */
+.center{position:relative;min-width:0}
+.center-panel{height:100%;position:relative}
+.field-header{
+position:absolute;top:0;left:0;right:0;height:64px;
+display:flex;align-items:center;justify-content:space-between;
+padding:0 22px;border-bottom:1px solid var(--border);z-index:5;
+background:rgba(10,14,22,.65);
+}
+.field-title{font-size:10px;letter-spacing:3px;color:#aab6c4}
+.field-status{font-size:9px;color:#647282;letter-spacing:1.5px}
+.field{
+position:absolute;left:0;right:0;top:64px;bottom:0;
+overflow:hidden;
+background:
+linear-gradient(rgba(70,130,100,.055) 1px,transparent 1px),
+linear-gradient(90deg,rgba(70,130,100,.055) 1px,transparent 1px);
+background-size:48px 48px;
+}
+.field:before{
+content:"";position:absolute;inset:0;
+background:
+radial-gradient(circle at 50% 50%,rgba(55,210,125,.07),transparent 40%),
+linear-gradient(90deg,rgba(20,30,40,.3),transparent 20%,transparent 80%,rgba(20,30,40,.3));
+}
+.axis-x,.axis-y{position:absolute;color:#44515e;font-size:9px;letter-spacing:1px}
+.axis-x{bottom:15px;left:22px}
+.axis-y{top:15px;right:20px;writing-mode:vertical-rl}
+
+.sensor-node{
+position:absolute;width:62px;height:62px;
+transform:translate(-50%,-50%);
+border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+font-size:9px;letter-spacing:1px;font-weight:700;
+z-index:5;
+transition:all .4s ease;
+}
+.sensor-node.a{
+left:12.5%;top:50%;
+color:var(--blue);
+border:1px solid rgba(98,183,255,.45);
+background:rgba(98,183,255,.08);
+box-shadow:0 0 35px rgba(98,183,255,.12);
+}
+.sensor-node.b{
+left:87.5%;top:50%;
+color:var(--purple);
+border:1px solid rgba(169,140,255,.45);
+background:rgba(169,140,255,.08);
+box-shadow:0 0 35px rgba(169,140,255,.12);
+}
+.sensor-node small{
+position:absolute;top:72px;white-space:nowrap;
+color:#687583;font-size:8px;font-weight:400;
+}
+.sensor-node.off{opacity:.3;filter:grayscale(1)}
+
+.sensor-line{
+position:absolute;left:12.5%;right:12.5%;top:50%;
+height:1px;background:linear-gradient(90deg,rgba(98,183,255,.35),rgba(101,243,160,.3),rgba(169,140,255,.35));
+z-index:1;
+}
+.sensor-line:after{
+content:"";position:absolute;left:0;right:0;top:-20px;height:40px;
+background:linear-gradient(90deg,transparent,rgba(101,243,160,.03),transparent);
+}
+
+/* HUMAN */
+.trail{
+position:absolute;width:18px;height:18px;
+border-radius:50%;transform:translate(-50%,-50%);
+background:rgba(101,243,160,.1);
+border:1px solid rgba(101,243,160,.18);
+pointer-events:none;
+transition:all .8s ease;
+}
+.human{
+position:absolute;width:58px;height:88px;
+transform:translate(-50%,-50%);
+z-index:10;
+transition:left .35s cubic-bezier(.2,.8,.2,1),top .35s cubic-bezier(.2,.8,.2,1),opacity .3s;
+filter:drop-shadow(0 0 18px rgba(101,243,160,.75));
+}
+.human.hidden{opacity:.16;filter:grayscale(1)}
+.head{
+position:absolute;width:20px;height:20px;left:19px;top:0;
+border-radius:50%;background:#b6ffd1;
+box-shadow:0 0 18px var(--green);
+}
+.body{
+position:absolute;width:30px;height:43px;left:14px;top:23px;
+border:2px solid var(--green);border-radius:13px 13px 8px 8px;
+background:rgba(101,243,160,.16);
+}
+.arm1,.arm2,.leg1,.leg2{
+position:absolute;width:4px;border-radius:4px;
+background:var(--green);box-shadow:0 0 10px rgba(101,243,160,.7);
+transform-origin:top center;
+}
+.arm1{height:27px;left:14px;top:30px;transform:rotate(24deg)}
+.arm2{height:27px;right:14px;top:30px;transform:rotate(-24deg)}
+.leg1{height:27px;left:22px;top:63px;transform:rotate(8deg)}
+.leg2{height:27px;right:22px;top:63px;transform:rotate(-8deg)}
+.human.moving{animation:humanMove .55s infinite alternate}
+@keyframes humanMove{
+from{filter:drop-shadow(0 0 14px rgba(101,243,160,.45))}
+to{filter:drop-shadow(0 0 28px rgba(101,243,160,1))}
+}
+.position-tag{
+position:absolute;left:50%;top:-28px;transform:translateX(-50%);
+white-space:nowrap;padding:5px 8px;border-radius:6px;
+font-size:8px;letter-spacing:1px;color:#a9f7c7;
+background:rgba(7,12,17,.85);border:1px solid rgba(101,243,160,.2);
+}
+
+/* CENTER HUD */
+.hud{
+position:absolute;bottom:20px;left:20px;right:20px;
+display:grid;grid-template-columns:repeat(4,1fr);gap:10px;z-index:12;
+}
+.hud-card{
+padding:12px 14px;border-radius:12px;
+background:rgba(8,13,20,.75);
+border:1px solid var(--border);
+backdrop-filter:blur(10px);
+}
+.hud-label{font-size:8px;letter-spacing:1.6px;color:#6f7d8c}
+.hud-value{font-size:17px;font-weight:700;margin-top:6px}
+.hud-value.green{color:var(--green)}
+.hud-value.blue{color:var(--blue)}
+.hud-value.yellow{color:var(--yellow)}
+.direction{
+font-size:12px;color:#dfe8f1;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* RIGHT SYSTEM */
+.system-card{padding:18px}
+.big-motion{
+font-size:48px;font-weight:800;line-height:1;color:var(--green);
+margin:8px 0 3px;
+}
+.big-sub{font-size:9px;color:#728090;letter-spacing:2px}
+.ring-row{display:flex;gap:14px;margin-top:18px}
+.ring{
+width:86px;height:86px;border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+position:relative;
+background:conic-gradient(var(--green) 0deg,#151e29 0deg);
+}
+.ring:before{
+content:"";position:absolute;inset:7px;border-radius:50%;
+background:#0b1018;border:1px solid rgba(255,255,255,.04);
+}
+.ring-value{position:relative;z-index:1;font-size:17px;font-weight:700}
+.ring-label{position:absolute;bottom:-18px;font-size:8px;color:#687584;letter-spacing:1px;white-space:nowrap}
+
+.system-status{
+margin-top:33px;padding:12px;border-radius:10px;
+border:1px solid rgba(101,243,160,.18);
+background:rgba(101,243,160,.045);
+font-size:10px;letter-spacing:1.5px;color:#9af5bd;text-align:center;
+}
+.system-status.idle{color:#ffb1b9;border-color:rgba(255,111,127,.2);background:rgba(255,111,127,.04)}
+
+.events{padding:18px}
+.event-row{
+display:flex;justify-content:space-between;align-items:center;
+padding:13px 0;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.event-row:last-child{border-bottom:none}
+.event-label{font-size:9px;color:#7f8b99;letter-spacing:1.4px}
+.event-value{font-size:17px;font-weight:700;color:#dce6ef}
+
+/* FOOTER */
+.footer{
+position:absolute;bottom:8px;right:20px;
+font-size:8px;color:#3f4c59;letter-spacing:1.5px;z-index:30;
+}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+.dashboard{grid-template-columns:230px 1fr 230px}
+.hud{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:850px){
+body{overflow:auto}
+.dashboard{height:auto;grid-template-columns:1fr;padding:12px}
+.left,.right{display:grid;grid-template-columns:1fr 1fr}
+.center{height:650px}
+header{padding:0 15px}
+.server-pill{display:none}
+}
+@media(max-width:550px){
+.left,.right{grid-template-columns:1fr}
+.logo{font-size:18px}
+.header-right{gap:5px}
+.live-pill{padding:8px}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<header>
+<div class="brand">
+<div class="brand-icon">π</div>
+<div>
+<div class="logo"><span>WiFi</span>Sense <small style="font-size:10px;color:#637080">V5</small></div>
+<div class="subtitle">DUAL SENSOR RF MOTION INTELLIGENCE</div>
+</div>
+</div>
+
+<div class="header-right">
+<div class="server-pill" id="serverStatus">SERVER CONNECTING</div>
+<div class="live-pill"><span class="dot"></span>LIVE SYSTEM</div>
+</div>
+</header>
+
+<div class="dashboard">
+
+<!-- LEFT -->
+<div class="left">
+
+<div class="panel">
+<div class="panel-head">
+<div class="panel-title">SENSOR ARRAY</div>
+<div class="panel-sub">INDIVIDUAL RF ANALYSIS</div>
+</div>
+
+<div class="sensor-card">
+<div class="sensor-top">
+<div>
+<div class="sensor-name">SENSOR A</div>
+<div class="sensor-type">ESP32 PRIMARY NODE</div>
+</div>
+<div class="status-badge" id="aStatus">WAITING</div>
+</div>
+
+<div class="metric-grid">
+<div class="metric">
+<div class="metric-label">RSSI</div>
+<div class="metric-value" id="aRssi">-- <span class="metric-unit">dBm</span></div>
+</div>
+<div class="metric">
+<div class="metric-label">BASELINE</div>
+<div class="metric-value" id="aBase">--</div>
+</div>
+<div class="metric">
+<div class="metric-label">VARIANCE</div>
+<div class="metric-value" id="aVar">--</div>
+</div>
+<div class="metric">
+<div class="metric-label">DEVIATION</div>
+<div class="metric-value" id="aDev">--</div>
+</div>
+</div>
+
+<div class="motion-wrap">
+<div class="motion-row"><span>MOTION LEVEL</span><span id="aMotionText">0%</span></div>
+<div class="progress"><div class="progress-fill" id="aMotionBar"></div></div>
+</div>
+
+<div class="ip-row" id="aIP">IP: Waiting...</div>
+</div>
+</div>
+
+<div class="panel">
+<div class="sensor-card">
+<div class="sensor-top">
+<div>
+<div class="sensor-name">SENSOR B</div>
+<div class="sensor-type">ESP8266 SECONDARY NODE</div>
+</div>
+<div class="status-badge" id="bStatus">WAITING</div>
+</div>
+
+<div class="metric-grid">
+<div class="metric">
+<div class="metric-label">RSSI</div>
+<div class="metric-value" id="bRssi">-- <span class="metric-unit">dBm</span></div>
+</div>
+<div class="metric">
+<div class="metric-label">BASELINE</div>
+<div class="metric-value" id="bBase">--</div>
+</div>
+<div class="metric">
+<div class="metric-label">VARIANCE</div>
+<div class="metric-value" id="bVar">--</div>
+</div>
+<div class="metric">
+<div class="metric-label">DEVIATION</div>
+<div class="metric-value" id="bDev">--</div>
+</div>
+</div>
+
+<div class="motion-wrap">
+<div class="motion-row"><span>MOTION LEVEL</span><span id="bMotionText">0%</span></div>
+<div class="progress"><div class="progress-fill" id="bMotionBar"></div></div>
+</div>
+
+<div class="ip-row" id="bIP">IP: Waiting...</div>
+</div>
+</div>
+
+</div>
+
+<!-- CENTER -->
+<div class="center">
+<div class="panel center-panel">
+
+<div class="field-header">
+<div class="field-title">LIVE RF SPATIAL FIELD</div>
+<div class="field-status" id="fieldStatus">WAITING FOR SENSOR DATA</div>
+</div>
+
+<div class="field" id="field">
+
+<div class="axis-y">6 METERS</div>
+<div class="axis-x">0m ───────────── 8m</div>
+
+<div class="sensor-line"></div>
+
+<div class="sensor-node a" id="nodeA">
+A
+<small>ESP32</small>
+</div>
+
+<div class="sensor-node b" id="nodeB">
+B
+<small>ESP8266</small>
+</div>
+
+<!-- Motion trail -->
+<div class="trail" id="trail1"></div>
+<div class="trail" id="trail2"></div>
+<div class="trail" id="trail3"></div>
+<div class="trail" id="trail4"></div>
+<div class="trail" id="trail5"></div>
+
+<!-- Human -->
+<div class="human hidden" id="human">
+<div class="position-tag" id="positionTag">X: 4.0m • Y: 3.0m</div>
+<div class="head"></div>
+<div class="body"></div>
+<div class="arm1"></div>
+<div class="arm2"></div>
+<div class="leg1"></div>
+<div class="leg2"></div>
+</div>
+
+</div>
+
+<div class="hud">
+<div class="hud-card">
+<div class="hud-label">FUSED MOTION</div>
+<div class="hud-value green" id="motionMain">0%</div>
+</div>
+<div class="hud-card">
+<div class="hud-label">CONFIDENCE</div>
+<div class="hud-value blue" id="confidence">0%</div>
+</div>
+<div class="hud-card">
+<div class="hud-label">DIRECTION</div>
+<div class="hud-value direction yellow" id="direction">WAITING</div>
+</div>
+<div class="hud-card">
+<div class="hud-label">POSITION</div>
+<div class="hud-value" id="positionText">4.0, 3.0</div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+
+<div class="panel">
+<div class="panel-head">
+<div class="panel-title">SYSTEM FUSION</div>
+<div class="panel-sub">DUAL SENSOR INTELLIGENCE</div>
+</div>
+
+<div class="system-card">
+<div class="big-motion" id="bigMotion">0%</div>
+<div class="big-sub">REAL-TIME RF DISTURBANCE</div>
+
+<div class="ring-row">
+<div class="ring" id="confidenceRing">
+<div class="ring-value" id="ringConfidence">0%</div>
+<div class="ring-label">CONFIDENCE</div>
+</div>
+
+<div style="flex:1">
+<div class="event-label">ESTIMATED DIRECTION</div>
+<div style="font-size:16px;font-weight:700;margin-top:8px" id="directionBig">WAITING</div>
+<div style="margin-top:12px;font-size:9px;color:#71808f;line-height:1.7">
+Sensor fusion compares RF changes from both sensing nodes.
+</div>
+</div>
+</div>
+
+<div class="system-status idle" id="presenceStatus">
+NO SIGNIFICANT MOTION
+</div>
+</div>
+</div>
+
+<div class="panel events">
+<div class="panel-title">ACTIVITY MONITOR</div>
+
+<div class="event-row">
+<div class="event-label">FUSED MOVEMENT EVENTS</div>
+<div class="event-value" id="events">0</div>
+</div>
+
+<div class="event-row">
+<div class="event-label">SENSOR A EVENTS</div>
+<div class="event-value" id="aEvents">0</div>
+</div>
+
+<div class="event-row">
+<div class="event-label">SENSOR B EVENTS</div>
+<div class="event-value" id="bEvents">0</div>
+</div>
+
+<div class="event-row">
+<div class="event-label">SYSTEM STATE</div>
+<div class="event-value" id="systemState">IDLE</div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+WIFISENSE V5 • ESP32 + ESP8266 • LOCAL RF EXPERIMENT
+</div>
+
+</div>
+
+<script>
+const human=document.getElementById("human");
+const trails=[
+document.getElementById("trail1"),
+document.getElementById("trail2"),
+document.getElementById("trail3"),
+document.getElementById("trail4"),
+document.getElementById("trail5")
+];
+
+let trailHistory=[
+{x:50,y:50},
+{x:50,y:50},
+{x:50,y:50},
+{x:50,y:50},
+{x:50,y:50}
+];
+
+function safeNumber(value,fallback=0){
+const n=Number(value);
+return Number.isFinite(n)?n:fallback;
+}
+
+function setText(id,value){
+document.getElementById(id).textContent=value;
+}
+
+function setSensorStatus(id,sensor){
+const el=document.getElementById(id);
+
+el.className="status-badge";
+
+if(!sensor.connected){
+el.textContent="OFFLINE";
+el.classList.add("offline");
+return;
+}
+
+if(!sensor.calibrated){
+el.textContent="CALIBRATING";
+el.classList.add("calibrating");
+return;
+}
+
+el.textContent="ONLINE";
+el.classList.add("online");
+}
+
+function updateSensor(prefix,s){
+setSensorStatus(prefix+"Status",s);
+
+setText(prefix+"Rssi",safeNumber(s.rssi).toFixed(0)+" dBm");
+setText(prefix+"Base",safeNumber(s.baseline).toFixed(1));
+setText(prefix+"Var",safeNumber(s.variance).toFixed(2));
+setText(prefix+"Dev",safeNumber(s.deviation).toFixed(2));
+setText(prefix+"IP","IP: "+(s.ip||"Waiting..."));
+
+const motion=Math.max(0,Math.min(1,safeNumber(s.motion)));
+const percent=Math.round(motion*100);
+
+setText(prefix+"MotionText",percent+"%");
+document.getElementById(prefix+"MotionBar").style.width=percent+"%";
+}
+
+function updateHuman(system){
+const x=safeNumber(system.x,4);
+const y=safeNumber(system.y,3);
+const presence=!!system.presence;
+const motion=safeNumber(system.motion);
+
+const xPercent=Math.max(4,Math.min(96,(x/8)*100));
+const yPercent=Math.max(7,Math.min(92,100-(y/6)*100));
+
+human.style.left=xPercent+"%";
+human.style.top=yPercent+"%";
+
+if(presence){
+human.classList.remove("hidden");
+}else{
+human.classList.add("hidden");
+}
+
+if(motion>0.16 && presence){
+human.classList.add("moving");
+}else{
+human.classList.remove("moving");
+}
+
+setText("positionTag","X: "+x.toFixed(2)+"m • Y: "+y.toFixed(2)+"m");
+
+trailHistory.unshift({x:xPercent,y:yPercent});
+trailHistory=trailHistory.slice(0,5);
+
+trails.forEach((trail,index)=>{
+const point=trailHistory[index];
+trail.style.left=point.x+"%";
+trail.style.top=point.y+"%";
+trail.style.opacity=presence?(0.30-index*0.05):0.03;
+trail.style.transform=`translate(-50%,-50%) scale(${1-index*0.10})`;
+});
+}
+
+function updateSystem(system){
+const motion=Math.max(0,Math.min(1,safeNumber(system.motion)));
+const confidence=Math.max(0,Math.min(100,safeNumber(system.confidence)));
+const motionPercent=Math.round(motion*100);
+const direction=system.direction||"WAITING";
+
+setText("motionMain",motionPercent+"%");
+setText("bigMotion",motionPercent+"%");
+setText("confidence",confidence.toFixed(1)+"%");
+setText("ringConfidence",Math.round(confidence)+"%");
+setText("direction",direction);
+setText("directionBig",direction);
+setText("positionText",
+safeNumber(system.x,4).toFixed(1)+", "+
+safeNumber(system.y,3).toFixed(1));
+
+setText("events",system.movement_events||0);
+
+const ring=document.getElementById("confidenceRing");
+const degrees=confidence*3.6;
+ring.style.background=
+`conic-gradient(var(--green) ${degrees}deg,#151e29 ${degrees}deg)`;
+
+const presence=document.getElementById("presenceStatus");
+const state=document.getElementById("systemState");
+
+if(system.presence){
+presence.textContent="MOTION DETECTED";
+presence.classList.remove("idle");
+state.textContent="ACTIVE";
+state.style.color="var(--green)";
+document.getElementById("fieldStatus").textContent="LIVE RF DISTURBANCE DETECTED";
+}else{
+presence.textContent="NO SIGNIFICANT MOTION";
+presence.classList.add("idle");
+state.textContent="IDLE";
+state.style.color="#dce6ef";
+document.getElementById("fieldStatus").textContent="RF FIELD STABLE";
+}
+
+updateHuman(system);
+}
+
+async function update(){
+try{
+const response=await fetch("/api/data",{cache:"no-store"});
+
+if(!response.ok){
+throw new Error("Server response "+response.status);
+}
+
+const data=await response.json();
+
+document.getElementById("serverStatus").textContent="SERVER ONLINE";
+document.getElementById("serverStatus").style.color="var(--green)";
+
+updateSensor("a",data.sensor_a);
+updateSensor("b",data.sensor_b);
+
+setText("aEvents",data.sensor_a.motion_events||0);
+setText("bEvents",data.sensor_b.motion_events||0);
+
+updateSystem(data.system);
+
+const nodeA=document.getElementById("nodeA");
+const nodeB=document.getElementById("nodeB");
+
+nodeA.classList.toggle("off",!data.sensor_a.connected);
+nodeB.classList.toggle("off",!data.sensor_b.connected);
+
+}catch(error){
+console.log("Dashboard connection error:",error);
+
+const server=document.getElementById("serverStatus");
+server.textContent="SERVER OFFLINE";
+server.style.color="var(--red)";
+document.getElementById("fieldStatus").textContent="WAITING FOR SERVER";
+}
+}
+
+update();
+setInterval(update,500);
+</script>
+
+</body>
+</html>
